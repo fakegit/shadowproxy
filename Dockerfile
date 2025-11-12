@@ -1,11 +1,11 @@
-FROM python:3.8-slim
+FROM ghcr.io/astral-sh/uv:python3.9-bookworm-slim
 
-WORKDIR /app/ShadowProxy
+# Create a non-root user for security
+RUN useradd --create-home appuser
+WORKDIR /home/appuser
+USER appuser
 
-ADD . .
+COPY shadowproxy ./shadowproxy
 
-RUN python setup.py install
-
-RUN rm -rf /app/ShadowProxy
-
-ENTRYPOINT ["/usr/local/bin/shadowproxy"]
+# The entrypoint is the script installed by the package
+ENTRYPOINT ["uv", "run", "-p", "3.11", "python", "-m", "shadowproxy"]
